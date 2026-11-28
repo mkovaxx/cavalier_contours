@@ -215,6 +215,8 @@ enum JoinClass {
     OuterRound,
     /// An outer join bridged by two straight segments meeting at a miter tip.
     OuterMiter,
+    /// An outer join bridged by a straight segment between the raw offset ends.
+    OuterBevel,
     /// Opposite collinear tangents bridged by an arc centered at the shared source vertex.
     ReversalRound,
     /// An inner join has no usable intersection, so its straight connector is invalid.
@@ -394,6 +396,13 @@ where
 
         if turn * turn <= angle_eps * angle_eps * incoming_len_sq * outgoing_len_sq {
             if alignment < T::zero() {
+                if join_type == JoinType::Bevel {
+                    return Some(Self::line_connection_boundary(
+                        JoinClass::OuterBevel,
+                        current.end(),
+                        next.start(),
+                    ));
+                }
                 // Reversal round: bridge opposite collinear tangents with an arc.
                 Some(self.arc_connection_boundary(
                     JoinClass::ReversalRound,
@@ -413,6 +422,13 @@ where
             // Inner join: defer classification until the offset primitives are intersected.
             None
         } else {
+            if join_type == JoinType::Bevel {
+                return Some(Self::line_connection_boundary(
+                    JoinClass::OuterBevel,
+                    current.end(),
+                    next.start(),
+                ));
+            }
             if join_type == JoinType::Miter && !current.is_collapsed() && !next.is_collapsed() {
                 let t = (next.start() - current.end()).perp_dot(outgoing) / turn;
                 let tip = current.end() + incoming.scale(t);

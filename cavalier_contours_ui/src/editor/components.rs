@@ -75,6 +75,7 @@ pub fn show_vertex_table(
                                 .selected_text(match join_type {
                                     JoinType::Round => "Round",
                                     JoinType::Miter => "Miter",
+                                    JoinType::Bevel => "Bevel",
                                 })
                                 .show_ui(ui, |ui| {
                                     changed |= ui
@@ -82,6 +83,9 @@ pub fn show_vertex_table(
                                         .changed();
                                     changed |= ui
                                         .selectable_value(join_type, JoinType::Miter, "Miter")
+                                        .changed();
+                                    changed |= ui
+                                        .selectable_value(join_type, JoinType::Bevel, "Bevel")
                                         .changed();
                                 });
                         });

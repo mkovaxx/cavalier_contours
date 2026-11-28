@@ -51,6 +51,8 @@ pub enum JoinType {
     /// Connect offset segments with a miter. Miters longer than four times the offset distance
     /// fall back to round joins. Miter joins on self-intersecting input have not yet been validated.
     Miter,
+    /// Connect the two raw offset segment ends with a straight line.
+    Bevel,
 }
 
 /// Controls how tangent contacts between offset loops are handled.
